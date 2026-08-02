@@ -1,0 +1,27 @@
+{{- if .Values.serviceMonitor.enabled }}
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+
+metadata:
+  name: {{ include "healthcare-premium-api.fullname" . }}
+
+  labels:
+    release: monitoring
+
+spec:
+
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+
+  selector:
+    matchLabels:
+      {{- include "healthcare-premium-api.selectorLabels" . | nindent 6 }}
+
+  endpoints:
+    - port: http
+      path: {{ .Values.serviceMonitor.path }}
+      interval: {{ .Values.serviceMonitor.interval }}
+
+{{- end }}
